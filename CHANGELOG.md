@@ -10,7 +10,7 @@ the host package version.
 
 - Ten solver-free PIC compute diagnostics, a synthetic suite, input schemas and numerical regression tests.
 - Physical readout, calibration, fabrication and workload guidance with separate task and solver routes.
-- A source checkout launcher and a package module. Existing CLI, MCP operations and persisted schemas are unchanged.
+- A source checkout launcher and a package module. Four read-only MCP references are added. CLI commands, MCP operations and persisted schemas are unchanged.
 
 ## [0.9.0] - 2026-10-30
 

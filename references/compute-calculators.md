@@ -18,8 +18,8 @@ The suite accepts an object keyed by any subset of the operations below.
 A single operation accepts just the corresponding inner object. Use - as
 the input path to read stdin. Exit 2 signals an invalid request. Save stderr
 and avoid using partial results. Input SHA-256 identifies the original bytes.
-Record the code revision and data source too. A suite is a set of diagnostics;
-it does not automatically feed outputs across cases or certify a design.
+Record the code revision and data source too. A suite is a set of diagnostics.
+It does not automatically feed outputs across cases or certify a design.
 
 | Operation | Input and output interpretation |
 |---|---|

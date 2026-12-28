@@ -2077,6 +2077,9 @@
     "resources": [
       "photonic://server/manifest",
       "photonic://skill/reference/adjoint-and-fabrication",
+      "photonic://skill/reference/compute-calculators",
+      "photonic://skill/reference/compute-physical",
+      "photonic://skill/reference/compute-system",
       "photonic://skill/reference/comsol-adjoint-inverse-design",
       "photonic://skill/reference/comsol-field-physical-audit",
       "photonic://skill/reference/comsol-mcp-evaluation",
@@ -2104,6 +2107,7 @@
       "photonic://skill/reference/project-structure-and-git",
       "photonic://skill/reference/quantum-photonic-knowledge-base",
       "photonic://skill/reference/smooth-bend-geometry",
+      "photonic://skill/reference/solver-and-runtime-index",
       "photonic://skill/reference/source-notes",
       "photonic://skill/reference/subagent-orchestration",
       "photonic://skill/reference/tool-selection",

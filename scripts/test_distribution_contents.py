@@ -16,6 +16,9 @@ NATIVE_EXAMPLE_NAMES = {
 }
 
 WHEEL_REQUIRED_SUFFIXES = (
+    "photonic_workflow/compute/__main__.py",
+    "photonic_workflow/data/skill/examples/compute/synthetic.json",
+    "photonic_workflow/data/skill/references/compute-calculators.md",
     "photonic_workflow/lumerical/inspection.py",
     "photonic_workflow/lumerical/parity.py",
     "photonic_workflow/recipes/lumerical.py",
