@@ -85,6 +85,7 @@ photonic_workflow = [
   "data/matlab/**/*.m",
   "data/skill/references/*.md",
   "data/skill/agents/*.md",
+  "data/skill/examples/compute/*.json",
   "data/skill/examples/device-models/*.json",
   "data/skill/examples/native-devices/*.json",
   "data/skill/examples/lumerical/*.json",

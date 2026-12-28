@@ -23,6 +23,17 @@
 当前包版本：**0.9.0 · alpha**。本版包含下述 COMSOL/Lumerical 共享工作流，详见 [CHANGELOG](CHANGELOG.md)。
 核心功能无需商业求解器；原生运行需要另外安装相应产品并具备可用许可。
 
+## 光计算的离线诊断
+
+从光场、热记忆、波分拍频到接收解混，再到权重复用、真实模型反馈与服务能耗。安装运行库依赖后，在本仓库根目录执行下面的合成样例。十项计算不需要商业求解器，结果用于筛选和排错。
+
+```sh
+python -B scripts/pic_compute.py suite examples/compute/synthetic.json
+python -B scripts/pic_compute.py aperture --schema
+```
+
+[Physics](references/compute-physical.md) · [System](references/compute-system.md) · [Inputs and conventions](references/compute-calculators.md)
+
 ## 版本与兼容性
 
 | 项目 | 当前 checkout | 依据 |

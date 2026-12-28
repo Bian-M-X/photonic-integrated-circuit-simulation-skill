@@ -8,6 +8,12 @@ $repositoryRoot = (Split-Path -Parent $PSScriptRoot)
 $packageRoot = Join-Path $repositoryRoot 'src\photonic_workflow\data\skill'
 $resourceSets = @(
     @{
+        Source = Join-Path $repositoryRoot 'examples\compute'
+        Target = Join-Path $packageRoot 'examples\compute'
+        Filter = '*.json'
+        Names = @('synthetic.json')
+    },
+    @{
         Source = Join-Path $repositoryRoot 'examples\lumerical'
         Target = Join-Path $packageRoot 'examples\lumerical'
         Filter = '*.json'
