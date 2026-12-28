@@ -1,80 +1,37 @@
 # Photonic Integrated Circuit Simulation
 
-**Build photonic models, run local solvers, and carry the actual complex S matrix into circuits and optimization.**
+[简体中文](README.zh.md) · [Quick start](#quick-start) · [Device simulations](#devices) · [Optical computing](#compute) · [Agent setup](#agent) · [Reference](#documentation)
 
-[简体中文](README.zh.md) · [Versions](#version-and-compatibility) · [Project structure](#project-structure) · [Quick start](#quick-start) · [COMSOL](#comsol-subproject) · [Lumerical](#lumerical-subproject) · [Examples](#real-simulation-examples) · [Documentation](#documentation)
+**Simulate devices in COMSOL or Ansys Lumerical and use their complex S matrices in circuits.** This agent skill and Python toolkit also support inverse design, detector calibration and optical computing experiments.
 
-[![Version: 0.9.0 alpha](https://img.shields.io/badge/0.9.0-alpha-71866b)](CHANGELOG.md)
-[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-9a765a?logo=python&logoColor=white)](pyproject.toml)
-[![Python compatibility](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/python-compat.yml/badge.svg)](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/python-compat.yml)
-[![Platform compatibility](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/platform-compat.yml/badge.svg)](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/platform-compat.yml)
-[![Agent compatibility](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/agent-compat.yml/badge.svg)](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/agent-compat.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+| [2 native solvers](#devices) | [7 device families](references/native-device-library.md) | [10 offline diagnostics](#compute) | [18 MCP tools · 47 resources](#agent) |
+|:---:|:---:|:---:|:---:|
+| Wave Optics · MODE/FDTD | Waveguides to rings | Phase to latency | Planning and analysis |
 
-This repository is the **integrated-photonics simulation skill project**.
-**COMSOL and Ansys Lumerical are two solver subprojects within it**, connected by a shared
-knowledge base, engineering workflows and the `photonic-workflow` Python runtime, CLI and MCP server.
-The shared layer carries geometry and material recipes, complete complex S parameters,
-circuit composition, bounded optimization and reproducible evidence between modeling tasks.
+| COMSOL · Hadamard · 1550 nm | Lumerical · Add-drop ring · 1573.77 nm |
+|:---:|:---:|
+| [<img src="docs/showcases/hadamard-2d/figures/field-linear.png" width="420" alt="Light propagating through the optimized four-port Hadamard device">](docs/showcases/hadamard-2d/README.md) | [<img src="docs/images/lumerical/ring_field.png" width="460" alt="Field intensity in a ring coupled to two bus waveguides">](docs/research/lumerical-device-workflow-2026-10-29.md) |
+| [**19/19** fixed-mask checks passed](docs/showcases/hadamard-2d/README.md) · Worst six-state conditional fidelity **99.953%**, minimum target throughput **92.47%**. | [**16** device runs · **51** input excitations](docs/research/lumerical-device-workflow-2026-10-29.md) across the suite. **15/16** passed. One coarse ring model failed diagnostics. |
 
-- **Reuse the engineering work:** shared numeric geometry, material formulas, contracts and circuit tools.
-- **Keep solver details explicit:** native objects, modes, boundaries and mesh are built for each backend.
-- **Inspect the evidence:** retain every declared source column, raw arrays, model files and artifact hashes.
-
-Package version: **0.9.0 · alpha**. This version includes the shared COMSOL/Lumerical workflows below; see the [changelog](CHANGELOG.md).
-The core works without a commercial solver. Native runs require a separately installed, licensed product.
-
-## Optical computing diagnostics
-
-Test aperture beating, thermal history, readout identifiability, calibrated drift, photon cost, weighted replay quality and service bottlenecks without a commercial solver. Run the synthetic checks from this checkout with the runtime dependencies installed.
-
-```sh
-python -B scripts/pic_compute.py suite examples/compute/synthetic.json
-python -B scripts/pic_compute.py aperture --schema
-```
-
-[Physics](references/compute-physical.md) · [System](references/compute-system.md) · [Inputs and conventions](references/compute-calculators.md)
-
-## Version and compatibility
-
-| Item | Current checkout | Reference |
-|---|---|---|
-| Runtime package | **`photonic-workflow` 0.9.0 · alpha** | [Version source](src/photonic_workflow/_version.py) · [Package metadata](pyproject.toml) |
-| Current milestone | **0.9.0** includes the peer COMSOL/Lumerical workflows and shared tools | [Changelog](CHANGELOG.md) · [GitHub Releases](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/releases) |
-| Python | **3.11+**; Windows CI: 3.11–3.14; Ubuntu/macOS portable-core CI: 3.11 and 3.14 | [Python workflow](.github/workflows/python-compat.yml) · [Platform workflow](.github/workflows/platform-compat.yml) |
-| MCP | Protocol **`2025-06-18`**; **18 tools / 43 resources** | [MCP server](src/photonic_workflow/mcp/server.py) · [MCP guide](references/comsol-mcp-evaluation.md) |
-| Data interfaces | API envelope **1.0**, default contract schema **1.0**, adapter SPI **1.0** | [Compatibility constants](src/photonic_workflow/compatibility.py); individual contracts declare their own schema |
-| Modeling recipes | Request schema **1.0**; the six current recipes are **1.0.0**, versioned independently of the package | [Recipe contracts](references/modeling-recipes.md) · `photonic recipe list --json` |
-
-Since 0.7.0 the skill is named `photonic-integrated-circuit-simulation`; the distribution,
-Python imports and `photonic` CLI names remain compatible. Existing `assembly.json` 1.0
-and complex-S CSV workflows have a [migration and legacy-interface guide](docs/migration.md).
-The [version history](#version-history) below records the current and earlier source milestones.
-
-## Project structure
-
-| Part of the skill | Responsibility | Entry points |
-|---|---|---|
-| Shared knowledge and workflows | Device physics, ports, materials, model levels, inverse-design methods, evidence and reporting | [Skill router](SKILL.md) · [Engineering workflow](references/engineering-workflow.md) · [Knowledge base](references/quantum-photonic-knowledge-base.md) |
-| Shared tools | CLI/MCP, six versioned recipes, project contracts, complex-S circuits, budgeted search and provenance | [Quick start](#quick-start) · [Recipes](#reuse-a-recipe) · [MCP](#use-mcp-with-the-same-data) |
-| **COMSOL subproject** | Java model construction and batch execution, Wave Optics devices, source sweeps, PN-Poisson controls and native adjoint/MMA example | [COMSOL workflow](#comsol-subproject) |
-| **Lumerical subproject** | Native Python API, MODE/FDTD, device source sweeps, complex-S export and bounded candidate evaluation | [Lumerical workflow](#lumerical-subproject) |
-
-Choose the backend for the physical question, then use the common data contracts and verification
-workflow. The two subprojects retain their own model construction, solver settings and evidence limits.
+Both images show **2D simulations** with independent peak normalization. The ring reached its 3 ps time limit. Its field does not establish resonance or Q. Select either image for the model and checks.
 
 ## Quick start
 
-Requires **Python 3.11+**. Start from a checkout:
+Use **Python 3.11+** in a fresh virtual environment. The first example needs only the open-source dependencies. The ten diagnostics are available in the [current source tree](CHANGELOG.md#unreleased).
 
-```powershell
+```sh
 git clone https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill.git
-Set-Location photonic-integrated-circuit-simulation-skill
+cd photonic-integrated-circuit-simulation-skill
 python -m pip install -e .
-photonic --version
+python -B scripts/pic_compute.py suite examples/compute/synthetic.json
 ```
 
-Create and compose the bundled MZI example without opening a solver:
+The last command prints JSON. Look for `results.receiver` to check which products the detectors can distinguish and `results.service` for the energy per accepted output token. All inputs in [this example](examples/compute/synthetic.json) are synthetic.
+
+<details>
+<summary><strong>Compose a Mach–Zehnder interferometer without a solver</strong></summary>
+
+Run this once in a fresh project directory. The built-in analytical components let you test circuit composition before importing native data.
 
 ```powershell
 photonic init demo-mzi --device-family mzi --json
@@ -86,28 +43,43 @@ photonic circuit compose demo-mzi/circuits/assembly.json `
 photonic status --project-root demo-mzi --json
 ```
 
-The output is a complex circuit S matrix and a composition summary. These deterministic
-analytic fixtures exercise the runtime; they are not full-wave or fabricated-device evidence.
-Use a new project/output directory when repeating commands.
+Inspect `circuit_sparameters.csv` for complex amplitudes and `circuit_summary.json` for the composition report. Use a new directory name for another run.
 
-To use the agent skill, install the checkout in your agent's discovered skills directory.
-Its `SKILL.md` entrypoint is [the operational router](SKILL.md). The skill name is `photonic-integrated-circuit-simulation`;
-the package and console command remain `photonic-workflow` and `photonic`.
+</details>
 
-## COMSOL subproject
+<details>
+<summary><strong>Recompute the published Hadamard checks</strong></summary>
 
-The COMSOL route covers model construction, local execution, result calibration and inverse-design
-examples. Its capabilities have dedicated tools and references:
+```sh
+python -m pip install -e ".[inverse-design]"
+python -B docs/showcases/hadamard-2d/verify.py
+```
 
-| Capability | Implemented route and scope |
-|---|---|
-| Wave Optics modeling | Reviewed Java models and compile/batch runner; material/selection readback, modal ports, studies, mesh and field/flux audits |
-| Native optical devices | Straight, crossing, directional coupler, MMI, Y branch, ring and ring-modulator families; `configure`, `modes` and all-source `solve` stages; complete selected-mode complex S and signed flux calibration |
-| PN-depletion modeling | Prescribed-charge 1D Poisson benchmark and depletion-to-index coupling for the ring surrogate; drift-diffusion, RF response and measured electro-optic performance require separate models |
-| Native inverse design | Executable 2D Hadamard adjoint/MMA example with filtering, projection, mesh continuation, binary reconstruction and frozen-design validation |
-| Multiphysics and qualification | Port, material, boundary, mesh, fabrication and error-budget guidance; apply the model-specific checks before making a device claim |
+The verifier checks the exported numerical data for the selected design, 19 fixed-mask validations and 13 convergence comparisons. The [seven sampled wavelengths](docs/showcases/hadamard-2d/figures/spectrum-source-data.csv) include two held out during optimization. The public bundle omits native solver files. Reproducing those runs requires a licensed installation.
 
-Prepare a straight-waveguide model offline, then explicitly compile and run it on a licensed installation:
+</details>
+
+<a id="devices"></a>
+<a id="project-structure"></a>
+<a id="real-simulation-examples"></a>
+
+## From a device to a circuit
+
+Start with a straight, crossing, directional coupler, multimode interferometer (MMI), Y branch, ring or ring-modulator geometry. Excite each declared input separately. Keep the complex amplitude and phase for every selected output mode, together with the port order, reference planes and wavelength grid.
+
+| COMSOL · Euler coupler · 1550 nm | Lumerical · Directional coupler · 1548.39 nm |
+|:---:|:---:|
+| [<img src="docs/images/showcase/soi-euler-50-50/field-linear.png" width="465" alt="Power transfer along an Euler coupler">](docs/legacy-readme-en.md#euler-splitter) | [<img src="docs/images/lumerical/coupler_field.png" width="401" alt="Field transfer between two coupled waveguides">](docs/images/lumerical/coupler_field.png) |
+| [**48.58% / 51.42%** collected power split](docs/legacy-readme-en.md#euler-splitter). One input and wavelength in a 2D effective-index model. | [**2.12 percentage points**](docs/research/lumerical-device-workflow-2026-10-29.md) maximum change in port power between mesh settings 3 and 5. Further refinement is needed. |
+
+The couplers use different geometries and conditions. Both plots show relative intensity. For a cross-solver comparison, [match inputs and declare a tolerance](#optimization) before running either model.
+
+<a id="comsol-subproject"></a>
+
+<details>
+<summary><strong>COMSOL Wave Optics</strong> · Prepare a straight waveguide, solve and export complex S</summary>
+
+`prepare` generates Java and `verify` checks the inputs offline. Replace the installation path before `run`, which compiles and executes the model locally with a license.
 
 ```powershell
 python -m pip install -e ".[comsol]"
@@ -119,7 +91,7 @@ photonic native run runs/comsol-straight-001 `
   --solver-root D:/Path/To/COMSOL/Multiphysics --cores 2 --timeout 600 --json
 ```
 
-Use the **actual receipt path returned by `run`** in place of `COMSOL_RECEIPT.json`:
+Replace `COMSOL_RECEIPT.json` with the receipt path returned by `run`.
 
 ```powershell
 photonic native calibrate COMSOL_RECEIPT.json `
@@ -127,23 +99,19 @@ photonic native calibrate COMSOL_RECEIPT.json `
   --csv-output runs/comsol-straight-s-001.csv --json
 ```
 
-`prepare` and `verify` do not start COMSOL. `run` compiles fixed generated Java and retains the
-native model, console and execution receipt; `calibrate` binds those artifacts and checks the
-geometry, modes and complete source/receiver axes. The bundled optical baseline is a **2D
-scalar-index surrogate**. A successful run or calibration alone does not qualify a 3D device.
-For custom reviewed Java, use [`invoke-waveguide-java-batch.ps1`](scripts/invoke-waveguide-java-batch.ps1).
+The example uses a 2D scalar-index model. Check geometry, materials, mode selection, signed flux and mesh convergence before interpreting loss. The [PN example](references/pn-ring-model.md) uses prescribed depletion charge. Transport, RF response and a calibrated 3D stack require additional modeling.
 
-[Environment and runner](references/environment-and-runner.md) ·
-[Ports and wave optics](references/wave-optics-port-models.md) ·
-[Native device library](references/native-device-library.md) ·
-[PN ring model](references/pn-ring-model.md) ·
-[Adjoint/MMA workflow](references/comsol-adjoint-inverse-design.md).
+[Java runner](scripts/invoke-waveguide-java-batch.ps1) · [Modal sources](references/frequency-domain-source-sweeps.md) · [Field audit](references/comsol-field-physical-audit.md) · [Passive and PN benchmarks](docs/research/native-library-v08.md)
+
+</details>
 
 <a id="native-lumerical"></a>
+<a id="lumerical-subproject"></a>
 
-## Lumerical subproject
+<details>
+<summary><strong>Ansys Lumerical</strong> · Plan a four-port coupler, inspect the FDTD run and export complex S</summary>
 
-Install the small runtime extra; it does not install Ansys products or licenses:
+Use the installation-matched Python API. Replace the installation path. The extra below installs runtime dependencies only.
 
 ```powershell
 python -m pip install -e ".[lumerical]"
@@ -152,7 +120,7 @@ photonic lumerical plan examples/lumerical/device-coupler.json `
   --install-root D:/Path/To/Lumerical --json
 ```
 
-Run the declared four-port optical device, inspect the retained source sweep and export it:
+Run with a local license. Omit `--local-license` for an already running license service. The flag allows temporary use of the existing local manager. The workflow leaves proxy and license configuration unchanged.
 
 ```powershell
 photonic lumerical run examples/lumerical/device-coupler.json `
@@ -163,77 +131,105 @@ photonic lumerical device-export runs/coupler-001/receipt.json `
   --output coupler.csv --project-root runs/circuit-data-001 --json
 ```
 
-Replace the installation placeholder. `--local-license` uses this computer's existing
-license manager temporarily when needed; a configured running service can be used without
-that flag. It does not need external Internet. License files, service settings and proxy
-configuration are left unchanged. Licensed runs are serial by default.
+The runner retains each native `.fsp`, raw source arrays, modal checks and a receipt with file hashes. The export preserves complex values, original JSON and channel conventions. Geometry uses µm. Request fields ending in `_m` use metres.
 
-Each declared input port is actually excited. The output keeps native `.fsp` models,
-raw per-source arrays, a complete selected-mode S matrix, modal checks and hash receipts.
-CSV export preserves the complex values and original JSON bytes, with channel conventions
-and reference planes alongside the data. See [the complete-device workflow](references/lumerical-device-workflow.md).
+The example uses a 2D scalar model. A separate 3D straight control has been exercised. The ring-modulator family models its optical geometry. Electrical drive and thermal dynamics need separate validation.
 
-The example is a **2D scalar-index surrogate**, not a calibrated 3D SOI stack.
-An explicit 3D route is available and a 3D straight control has been exercised.
-Geometry parameters use μm; optical request fields ending in `_m` use metres.
+[Device workflow](references/lumerical-device-workflow.md) · [Backend coverage](docs/research/lumerical-capability-matrix-2026-10.md) · [Checkout launcher](scripts/invoke-lumerical.ps1)
 
-From a checkout with an older installed console script, use
-`./scripts/invoke-lumerical.ps1` in place of `photonic lumerical`.
-Run `photonic lumerical --help` for all 11 commands, including data import and matched-mesh comparisons.
+</details>
 
-## Real simulation examples
+<a id="compute"></a>
 
-### COMSOL: inverse design and Euler coupling
+## Optical computing diagnostics
 
-| Hadamard-equivalent design · 1550 nm | SOI-context Euler coupler · 1550 nm |
-|---|---|
-| [![COMSOL Hadamard center-wavelength field](docs/showcases/hadamard-2d/figures/field-linear.png)](docs/showcases/hadamard-2d/README.md) | [![COMSOL Euler-coupler electric field](docs/images/showcase/soi-euler-50-50/field-linear.png)](docs/legacy-readme-en.md#euler-splitter) |
+Use the [ten calculators](references/compute-calculators.md) independently. The synthetic suite demonstrates their input formats. Each calculation uses the physical assumptions supplied by the caller.
 
-The Hadamard case is a **2D bulk-index surrogate** with a frozen-mask record of 19 validation runs
-and 13 convergence comparisons. Its public verifier checks numerical self-consistency; it does
-not rerun or reauthenticate the omitted native solver files. The field preview is peak-normalized.
-[Full case, data and verifier](docs/showcases/hadamard-2d/README.md).
-
-The Euler case is a **single-input, single-wavelength 2D effective-index model**. Its reported
-collected-output split is 48.5839% / 51.4161%; a full four-input matrix, bandwidth and boundary
-checks remain required for component qualification. The images are a reported showcase, with
-the scope and configuration retained in [the original case](docs/legacy-readme-en.md#euler-splitter).
-[Native passive-device and PN benchmarks](docs/research/native-library-v08.md) provide additional records.
-
-### Lumerical: directional coupler and add-drop ring
-
-These images come from native Lumerical DFT field monitors.
-
-| Directional coupler · 1548.39 nm | Add-drop ring · 1573.77 nm |
-|---|---|
-| [![Native directional-coupler electric field](docs/images/lumerical/coupler_field.png)](docs/images/lumerical/coupler_field.png) | [![Native add-drop-ring electric field](docs/images/lumerical/ring_field.png)](docs/images/lumerical/ring_field.png) |
-
-Both are **2D scalar** diagnostics. Each color scale is normalized to its own maximum
-`|E|²`; colors across images do not represent equal absolute power. The ring reached its
-**3 ps finite time window**, so the image does not establish resonance, Q or steady-state convergence.
-The monitors were added to model copies; the corresponding native source-column S values
-remained unchanged. [Device test report](docs/research/lumerical-device-workflow-2026-10-29.md).
-
-## What is shared, and what is native?
-
-| Layer | Available today | Evidence or boundary |
+| Decision | Operations | What to inspect |
 |---|---|---|
-| Solver-free core | Project contracts, analytic device models, complex-S circuits, audits and provenance | No commercial runtime required |
-| Geometry and materials | Seven optical device families; six numeric recipes; Li silicon / Malitson silica formulas | Native construction and sampled-material fitting are checked separately |
-| COMSOL subproject | Java/batch execution, native optical devices and complete source sweeps, PN-Poisson controls, adjoint/MMA example | Product- and model-specific evidence retained |
-| Lumerical subproject | MODE/FDTD diagnostics, all-source device matrices, export, power comparison and bounded candidate evaluation | Seven optical footprints; one selected mode per physical port |
-| Recipe backends | Canonical JSON for all six recipes; COMSOL Java; Lumerical LSF for circular/Euler geometry | Geometry rendering does not solve fields |
-| MCP | **18 tools / 43 resources** for discovery, planning, recipes, inspection, export, circuits and evidence | No solver or arbitrary-shell execution through MCP |
-| Cross-solver controls | Matched scalar straight/coupler benchmark plans and receipt-bound power comparison | No implicit phase alignment or universal accuracy/speed claim |
+| Can the optical signals share a detector? | `phase`, `aperture` | Thermal history, phase differences and beating over the detection window |
+| Can the receiver recover each product? | `demodulate`, `calibrate`, `receiver` | Correlated noise, held-out calibration error and rank loss at process corners |
+| What limits throughput? | `photons`, `budget` | Optical energy for a target error, weight traffic and converter limits |
+| Does the workload meet its targets? | `feedback`, `quality`, `service` | Stream isolation, paired perplexity, tail latency and joules per accepted token |
 
-The existing COMSOL PN and adjoint paths and its multiphysics guidance are retained. They have not been
-converted into native CHARGE/HEAT/EME/INTERCONNECT or a Lumerical adjoint execution path.
-The `ring-modulator` FDTD family currently builds its **optical footprint**, not a voltage-driven PN model.
-See the [capability mapping](docs/research/lumerical-capability-matrix-2026-10.md) and [dual-solver workflow](references/dual-solver-workflows.md).
+```sh
+python -B scripts/pic_compute.py aperture --schema
+python -B scripts/pic_compute.py receiver --schema
+```
 
-## Reuse a recipe
+[Physical assumptions](references/compute-physical.md) · [Workload and system accounting](references/compute-system.md) · [Input conventions](references/compute-calculators.md)
 
-Start with the shared versioned catalog and canonical numeric geometry:
+<a id="optimization"></a>
+<a id="compare-optimize-and-verify"></a>
+
+## Optimization and verification
+
+| Goal | Method | Example |
+|---|---|---|
+| Design a new structure | COMSOL adjoint gradients, filtering, projection and MMA | [Freeze a binary mask and validate it](examples/comsol-hadamard-inverse/README.md) |
+| Tune an existing device | Evaluate one FDTD candidate at a time and resume from saved history | [Two coupler gaps and 114 CAD property checks](docs/research/lumerical-unified-tools-2026-10-30.md) |
+| Compare solver outputs | Freeze geometry, materials, channels, model level and wavelength grid | [Matched power comparisons](references/dual-solver-workflows.md) |
+
+<details>
+<summary><strong>Plan inverse design or compare two existing runs</strong></summary>
+
+```powershell
+python -m pip install -e ".[inverse-design]"
+python examples/comsol-hadamard-inverse/campaign.py --output runs/comsol-hadamard-plan-001
+```
+
+The campaign writes a plan by default. Follow the [licensed execution instructions](examples/comsol-hadamard-inverse/README.md) to run with `--execute`.
+
+```powershell
+photonic lumerical plan-benchmark straight --power-tolerance 0.03 --json
+photonic lumerical compare-solvers COMSOL_RECEIPT.json LUMERICAL_RECEIPT.json `
+  --power-tolerance 0.03 --json
+photonic lumerical optimize-step examples/lumerical/device-optimization.json `
+  --output runs/coupler-opt-plan-001 --json
+```
+
+Replace the two receipt paths with actual files. A tolerance of `0.03` means three absolute power percentage points. Phase needs its own alignment and checks. Keep failed comparisons. The last command plans a candidate. Adding `--execute` spends one evaluation from the budget.
+
+[Budgeted search](references/low-cost-optimization.md) · [Fabrication](references/adjoint-and-fabrication.md) · [Error budgets](references/multifidelity-and-error-budgets.md) · [Reporting](references/optimization-and-reporting.md)
+
+</details>
+
+<a id="agent"></a>
+<a id="use-mcp-with-the-same-data"></a>
+
+## Agent and Python integration
+
+To use the skill, place the checkout in your agent’s skills directory. The agent reads [`SKILL.md`](SKILL.md) under `photonic-integrated-circuit-simulation`. Installing the Python package separately provides the `photonic` and `photonic-mcp` commands.
+
+<details>
+<summary><strong>Connect an MCP client</strong> · 18 tools and 47 resources on main</summary>
+
+Configure a stdio client with explicit project paths. Restart the server after upgrading. For Lumerical discovery, also grant `--read-root D:/Path/To/Lumerical`.
+
+```powershell
+photonic-mcp --read-root D:/Path/To/Project `
+  --write-root D:/Path/To/Project/runs
+```
+
+| Task | Tools |
+|---|---|
+| Start a project | `list_allowed_roots`, `create_project_scaffold`, `inspect_project` |
+| Reuse geometry | `list_recipes`, `inspect_recipe`, `render_recipe` |
+| Plan a simulation | `run_java_batch`, `discover_lumerical_install`, `plan_lumerical_run` |
+| Check and export | `inspect_lumerical_result`, `compare_lumerical_results`, `export_lumerical_result` |
+| Work with data | `parse_sweep_table`, `validate_contract`, `validate_circuit`, `compose_circuit` |
+| Check evidence | `audit_project_artifacts`, `gate_status` |
+
+`run_java_batch` only produces a plan. Use the local CLI for licensed execution and the Python launcher for compute diagnostics. [MCP configuration](references/comsol-mcp-evaluation.md) · [Server source](src/photonic_workflow/mcp/server.py)
+
+</details>
+
+<a id="reuse-a-recipe"></a>
+
+<details>
+<summary><strong>Reuse one Euler bend across COMSOL and Lumerical</strong></summary>
+
+The [six versioned recipes](references/modeling-recipes.md) return numeric JSON. Supported geometry can also be rendered as Java or LSF.
 
 ```powershell
 photonic recipe list --json
@@ -241,14 +237,6 @@ photonic recipe inspect geometry.symmetric-euler-bend --json
 photonic recipe render geometry.symmetric-euler-bend `
   --input examples/recipes/symmetric-euler-bend.json --json
 ```
-
-Choose the target renderer for the same request:
-
-| Output | Renderer | Scope |
-|---|---|---|
-| Solver-independent data | `canonical-json` | All six recipes: geometry, port windows, material dispersion and scattering diagnostics |
-| COMSOL Java fragment | `comsol-java-fragment` | Supported circular/Euler geometry and segmented port-window construction |
-| Lumerical LSF fragment | `lumerical-lsf-fragment` | Circular/Euler geometry with explicit height and refractive index |
 
 ```powershell
 photonic init demo-recipes --device-family mzi --json
@@ -263,123 +251,15 @@ photonic recipe render geometry.symmetric-euler-bend `
   --output generated/euler-main.lsf --project-root demo-recipes --json
 ```
 
-Output paths are relative to `demo-recipes`. Height and index are explicit target settings.
-Circular routes use analytic native ring
-sectors; Euler geometry preserves the canonical sampled boundary polygon. A fragment supplies
-geometry, not cladding, PML, modes or a qualified device. Material and port-window recipes
-retain their numeric output where a native script would change their meaning.
-[Recipe contracts, Python API and renderer limits](references/modeling-recipes.md).
-
-## Use MCP with the same data
-
-Start the stdio server with explicit readable and writable roots:
-
-```powershell
-photonic-mcp --read-root D:/Path/To/Project `
-  --write-root D:/Path/To/Project/runs
-```
-
-Connect that command through your MCP client's stdio configuration. The server shares
-the package services and includes read-only reference documents in the installed wheel.
-Restart a running server after upgrading to refresh its tool and resource catalog.
-Add `--read-root D:/Path/To/Lumerical` when using Lumerical installation discovery or planning.
-
-| Task | MCP tools |
-|---|---|
-| Reuse a recipe | `list_recipes`, `inspect_recipe`, `render_recipe` |
-| Prepare COMSOL work | `run_java_batch` (compile/batch plan only; no solver execution) |
-| Prepare Lumerical work | `discover_lumerical_install`, `plan_lumerical_run` |
-| Inspect/export actual results | `inspect_lumerical_result`, `compare_lumerical_results`, `export_lumerical_result` |
-| Consume the matrix | `validate_circuit`, `compose_circuit`, `validate_contract` |
-| Inspect project evidence | `inspect_project`, `gate_status`, `audit_project_artifacts` |
-
-Actual licensed execution remains an explicit local CLI action. MCP's compatibility-named
-`run_java_batch` renders a plan only. A result inspection verifies artifacts; it does not
-promote a physics gate. [MCP configuration and adoption boundary](references/comsol-mcp-evaluation.md).
-
-## Compare, optimize and verify
-
-Both subprojects use the shared [budgeted search](references/low-cost-optimization.md),
-[fabrication-aware design](references/adjoint-and-fabrication.md),
-[error budgets](references/multifidelity-and-error-budgets.md) and
-[reporting workflow](references/optimization-and-reporting.md).
-The [COMSOL adjoint/MMA example](references/comsol-adjoint-inverse-design.md) and
-Lumerical's `optimize-step` implement distinct native evaluation routes.
-
-Preview the COMSOL campaign without starting the solver:
-
-```powershell
-python -m pip install -e ".[inverse-design]"
-python examples/comsol-hadamard-inverse/campaign.py --output runs/comsol-hadamard-plan-001
-```
-
-Follow the [executable example](examples/comsol-hadamard-inverse/README.md) for a licensed run
-with an explicit COMSOL path and `--execute`; retain its budget, restart checks and model scope.
-
-For a cross-solver control, freeze a common benchmark before examining paired results:
-
-```powershell
-photonic lumerical plan-benchmark straight --power-tolerance 0.03 --json
-photonic lumerical compare-solvers COMSOL_RECEIPT.json LUMERICAL_RECEIPT.json `
-  --power-tolerance 0.03 --json
-photonic lumerical optimize-step examples/lumerical/device-optimization.json `
-  --output runs/coupler-opt-plan-001 --json
-```
-
-Receipt arguments above are placeholders. Comparisons require matched geometry, material,
-channels, model level and wavelength grid. The tolerance is declared before solving;
-failed comparisons are retained. Power agreement does not prove cross-solver phase agreement.
-Optimization writes a plan by default; `--execute` evaluates one actual budgeted candidate.
-
-The Lumerical local evidence includes **16 device evaluations / 51 source columns**, two actual candidate
-evaluations with history resume, and **3 native LSF CAD cases / 114 property checks**.
-These are bounded diagnostics, not acceptance of every device or backend.
-The latest unified-tool tests, paired results and unresolved discrepancies are recorded in
-[the implementation report](docs/research/lumerical-unified-tools-2026-10-30.md).
-
-For development checks:
-
-```powershell
-python -m pip install -e ".[dev,comsol,lumerical]"
-python -m pytest -q
-python -m ruff check src tests scripts
-python scripts/test_skill_metadata.py
-./scripts/sync-packaged-skill-resources.ps1
-```
-
-CI checks code, contracts, resource mirrors, packaging and installed-wheel behavior.
-Licensed evidence is recorded separately; see [maintenance and compatibility](docs/maintenance.md).
-
-<details>
-<summary>What the compatibility badges check</summary>
-
-- **Python:** the full Windows suite on Python 3.11–3.14, plus static quality and generated Java-fragment checks.
-- **Platform:** the portable core on Ubuntu/macOS with Python 3.11 and 3.14, plus wheel/sdist build and installation checks outside the checkout.
-- **Agent:** skill metadata, agent cards and discovery layouts for Codex, ChatGPT and Claude Code.
-
-These CI checks verify software compatibility. Native solver and device evidence is recorded in the linked experiment reports.
+Output paths are relative to `demo-recipes`. The fragments supply geometry. Set cladding, boundaries, ports and mesh in each solver before solving.
 
 </details>
-
-<a id="updates"></a>
-
-## Version history
-
-| Version / date | Main changes |
-|---|---|
-| **0.9.0 · 2026-10-30** | Peer COMSOL/Lumerical workflows; native MODE/FDTD device sweeps, LSF recipes, five additional MCP tools, matched power controls and bounded candidate evaluation |
-| **0.8.0 · 2026-10-29** | COMSOL native passive/ring/PN geometry, explicit execution, complete complex-S/flux calibration and prescribed-depletion Poisson controls |
-| **0.7.0 · 2026-10-28** | PIC skill name, seven executable device baselines, readback diagnostics, canary/bend tools and fabrication-aware workflow guidance |
-| **0.6.0 · 2026-10-10** | Budgeted candidate suggestions, lower-cost inverse-design tools and the native COMSOL Hadamard adjoint/MMA example |
-| **0.5.0 · 2026-09-09** | Task-scoped engineering modes, focused acceptance profiles and shared recipe discovery/inspection/rendering |
-
-These source-version milestones follow [CHANGELOG.md](CHANGELOG.md). See [GitHub Releases](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/releases)
-for published tags and downloadable artifacts, and [maintenance](docs/maintenance.md) for the release procedure.
 
 ## Documentation
 
 | Need | Start here |
 |---|---|
+| Simulation and computing | [Solver index](references/solver-and-runtime-index.md) · [Diagnostics](references/compute-calculators.md) · [Verification](references/verification-gates.md) |
 | Agent routing and tool selection | [Skill entrypoint](SKILL.md) · [Tool selection](references/tool-selection.md) |
 | Shared engineering process | [Engineering workflow](references/engineering-workflow.md) · [Dual-solver mapping](references/dual-solver-workflows.md) |
 | COMSOL execution and physics | [Environment / runner](references/environment-and-runner.md) · [Ports and wave optics](references/wave-optics-port-models.md) · [Native devices](references/native-device-library.md) |
@@ -390,10 +270,44 @@ for published tags and downloadable artifacts, and [maintenance](docs/maintenanc
 | Advanced integrations | [MATLAB](docs/architecture/matlab-integration.md) · [PDK models](docs/architecture/pdk-model.md) · [Adapter contracts](docs/architecture/adapter-contract.md) |
 | Reproducibility and changes | [Maintenance](docs/maintenance.md) · [Changelog](CHANGELOG.md) · [Historical README](docs/legacy-readme-en.md) |
 
-For an issue or contribution, include the request, model level, expected behavior,
-actual result and a small reproducible case. Keep license files, credentials, private PDKs
-and proprietary solver projects outside public contributions.
+<a id="version-and-compatibility"></a>
+<a id="updates"></a>
+<a id="version-history"></a>
 
-**MIT licensed.** This independent project includes no commercial solver or license.
-COMSOL, MathWorks and Ansys product names identify optional integrations, not affiliation or endorsement.
-See [source notes](references/source-notes.md) and [legal notes](references/legal-and-trademark-notes.md).
+<details>
+<summary><strong>Versions, compatibility and developer checks</strong></summary>
+
+[![Version: 0.9.0 alpha](https://img.shields.io/badge/0.9.0-alpha-71866b)](CHANGELOG.md)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-9a765a?logo=python&logoColor=white)](pyproject.toml)
+[![Python compatibility](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/python-compat.yml/badge.svg)](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/python-compat.yml)
+[![Platform compatibility](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/platform-compat.yml/badge.svg)](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/platform-compat.yml)
+[![Agent compatibility](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/agent-compat.yml/badge.svg)](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/actions/workflows/agent-compat.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+The source package is [0.9.0 alpha](src/photonic_workflow/_version.py). The ten compute diagnostics and four new read-only references are [unreleased additions](CHANGELOG.md#unreleased). Use this checkout for the catalog above.
+
+| Interface | Coverage |
+|---|---|
+| Python | Windows CI 3.11–3.14, portable core on Ubuntu and macOS 3.11 and 3.14 |
+| MCP | Protocol `2025-06-18` |
+| [API, default contract and adapter SPI](src/photonic_workflow/compatibility.py) | 1.0, individual contracts declare their schema |
+| [Modeling recipes](references/modeling-recipes.md) | Request schema 1.0, six recipes at 1.0.0 |
+
+```powershell
+python -m pip install -e ".[dev,comsol,lumerical]"
+python -m pytest -q
+python -m ruff check src tests scripts
+python scripts/test_skill_metadata.py
+./scripts/sync-packaged-skill-resources.ps1
+```
+
+CI checks software, packaging and agent discovery. See the case reports for native evidence.
+
+[Changelog](CHANGELOG.md) · [Published releases](https://github.com/Bian-M-X/photonic-integrated-circuit-simulation-skill/releases) · [Migration](docs/migration.md) · [Maintenance](docs/maintenance.md)
+
+</details>
+
+**Contributing.** Include a small reproducible case, model assumptions, expected output and observed result. Keep credentials, license files, private PDKs and proprietary models out of public issues.
+
+[MIT license](LICENSE) · [Source notes](references/source-notes.md) · [Legal and trademark notes](references/legal-and-trademark-notes.md)
+This independent project includes no commercial solver or license. Product names identify optional integrations.
