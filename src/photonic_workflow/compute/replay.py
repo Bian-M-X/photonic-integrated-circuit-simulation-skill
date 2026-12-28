@@ -97,9 +97,9 @@ class Feedback(Inputs):
                     raise ValueError("Submission after EOS or out-of-order step")
                 if frame.context != prev["context"] + 1 or frame.consumed != [prev["feedback"]]:
                     raise ValueError("Wrong feedback or cache length")
-            token = frame.selected if self.mode == "free" else frame.forced_next
+            next_id = frame.selected if self.mode == "free" else frame.forced_next
             states[key] = dict(
-                context=frame.context, steps=frame.position + 1, feedback=token, ended=token in self.eos_ids
+                context=frame.context, steps=frame.position + 1, feedback=next_id, ended=next_id in self.eos_ids
             )
         return dict(
             scope="token and length continuity only; audit cache ownership separately", streams=states, mode=self.mode
