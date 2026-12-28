@@ -24,6 +24,17 @@ circuit composition, bounded optimization and reproducible evidence between mode
 Package version: **0.9.0 · alpha**. This version includes the shared COMSOL/Lumerical workflows below; see the [changelog](CHANGELOG.md).
 The core works without a commercial solver. Native runs require a separately installed, licensed product.
 
+## Optical computing diagnostics
+
+Test aperture beating, thermal history, readout identifiability, calibrated drift, photon cost, weighted replay quality and service bottlenecks without a commercial solver. Run the synthetic checks from this checkout with the runtime dependencies installed.
+
+```sh
+python -B scripts/pic_compute.py suite examples/compute/synthetic.json
+python -B scripts/pic_compute.py aperture --schema
+```
+
+[Physics](references/compute-physical.md) · [System](references/compute-system.md) · [Inputs and conventions](references/compute-calculators.md)
+
 ## Version and compatibility
 
 | Item | Current checkout | Reference |

@@ -1,0 +1,420 @@
+{
+  "phase": {
+    "path_um": [
+      100,
+      100
+    ],
+    "beta_rad_per_um": [
+      9.4,
+      9.41
+    ],
+    "loss_db_per_cm": 2,
+    "static_rad": [
+      0,
+      0
+    ],
+    "command_rad": [
+      [
+        0,
+        1
+      ],
+      [
+        0,
+        0
+      ]
+    ],
+    "initial_rad": [
+      0,
+      0
+    ],
+    "tau_us": [
+      5,
+      5
+    ],
+    "dwell_us": [
+      5,
+      5
+    ]
+  },
+  "demodulate": {
+    "mean_electrons": [
+      [
+        12,
+        4,
+        8
+      ],
+      [
+        3,
+        3,
+        1
+      ]
+    ],
+    "masks": [
+      [
+        1,
+        -1,
+        0,
+        -1,
+        1,
+        0
+      ],
+      [
+        0,
+        -1,
+        1,
+        0,
+        1,
+        -1
+      ]
+    ],
+    "read_noise_var": [
+      1,
+      1,
+      1
+    ]
+  },
+  "calibrate": {
+    "fit": {
+      "name": "pilots",
+      "targets": [
+        [
+          0,
+          0
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ],
+        [
+          -1,
+          -1
+        ]
+      ],
+      "readings": [
+        [
+          1,
+          2
+        ],
+        [
+          3,
+          2
+        ],
+        [
+          1,
+          6
+        ],
+        [
+          -1,
+          -2
+        ]
+      ]
+    },
+    "check": [
+      {
+        "name": "test",
+        "targets": [
+          [
+            2,
+            2
+          ]
+        ],
+        "readings": [
+          [
+            5,
+            10
+          ]
+        ]
+      },
+      {
+        "name": "gain_drift",
+        "targets": [
+          [
+            2,
+            2
+          ]
+        ],
+        "readings": [
+          [
+            5,
+            11
+          ]
+        ]
+      }
+    ]
+  },
+  "receiver": {
+    "nominal": {
+      "name": "nominal",
+      "response": [
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "offset": [
+        2,
+        2,
+        2
+      ]
+    },
+    "corners": [
+      {
+        "name": "shifted_gain",
+        "response": [
+          [
+            1.1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            0,
+            1
+          ]
+        ],
+        "offset": [
+          2,
+          2,
+          2
+        ]
+      },
+      {
+        "name": "degenerate",
+        "response": [
+          [
+            1,
+            0
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            2,
+            0
+          ]
+        ],
+        "offset": [
+          2,
+          2,
+          2
+        ]
+      }
+    ],
+    "projection": [
+      [
+        1,
+        -1,
+        0
+      ],
+      [
+        0,
+        -1,
+        1
+      ]
+    ],
+    "raw_covariance": [
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        0,
+        1
+      ]
+    ]
+  },
+  "photons": {
+    "signal_sq": 100,
+    "deterministic_error_sq": 0.05,
+    "variance_coefficients": [
+      1,
+      9
+    ],
+    "allocation_weights": [
+      1,
+      2
+    ],
+    "target_rms": 0.05,
+    "wavelength_nm": 1550,
+    "wall_to_chip": 0.25,
+    "useful_macs": 16
+  },
+  "budget": {
+    "ready": 4,
+    "sites": 16,
+    "independent_outputs": 2,
+    "wavelengths": 4,
+    "wavelengths_per_dot": 2,
+    "terms_per_dot": 8,
+    "frames_per_group": 4,
+    "symbols_per_frame": 2,
+    "baud_gbd": 8,
+    "required_real_macs_per_user": 1024,
+    "optical_real_macs_per_user": 1024,
+    "electronic_macs_per_user": 128,
+    "electronic_tmac_s": 1,
+    "conversions_per_group": 128,
+    "converters": 8,
+    "sustained_gs_s_each": 2,
+    "control_cycles_per_group": 2,
+    "sustained_control_mhz": 500,
+    "resources": [
+      {
+        "name": "external",
+        "bytes_per_batch": 1024,
+        "bytes_per_user": 256,
+        "sustained_gb_s": 16
+      },
+      {
+        "name": "scratch",
+        "bytes_per_batch": 2048,
+        "bytes_per_user": 256,
+        "sustained_gb_s": 128
+      }
+    ]
+  },
+  "quality": {
+    "seed": 11,
+    "draws": 500,
+    "blocks": [
+      {
+        "name": "pair_a",
+        "scored_tokens": 10,
+        "baseline_nll_sum": 10,
+        "candidate_nll_sum": 11
+      },
+      {
+        "name": "pair_b",
+        "scored_tokens": 30,
+        "baseline_nll_sum": 60,
+        "candidate_nll_sum": 60
+      }
+    ],
+    "layers": [
+      {
+        "name": "wide",
+        "signal_sq": 100,
+        "error_sq": 0.01
+      },
+      {
+        "name": "weak",
+        "signal_sq": 1,
+        "error_sq": 0.04
+      }
+    ]
+  },
+  "feedback": {
+    "mode": "free",
+    "eos_ids": [
+      9
+    ],
+    "steps": [
+      {
+        "stream": "u",
+        "position": 0,
+        "context": 2,
+        "consumed": [
+          2,
+          3
+        ],
+        "selected": 4
+      },
+      {
+        "stream": "v",
+        "position": 0,
+        "context": 1,
+        "consumed": [
+          7
+        ],
+        "selected": 9
+      },
+      {
+        "stream": "u",
+        "position": 1,
+        "context": 3,
+        "consumed": [
+          4
+        ],
+        "selected": 9
+      }
+    ]
+  },
+  "service": {
+    "window_ms": 1000,
+    "energy_j": 5,
+    "ttft_limit_ms": 100,
+    "tpot_limit_ms": 25,
+    "requests": [
+      {
+        "name": "one",
+        "arrival_ms": 0,
+        "token_times_ms": [
+          50,
+          70,
+          90
+        ],
+        "completed": true,
+        "valid": true
+      },
+      {
+        "name": "two",
+        "arrival_ms": 20,
+        "token_times_ms": [
+          240,
+          260
+        ],
+        "completed": true,
+        "valid": true
+      },
+      {
+        "name": "timeout",
+        "arrival_ms": 50,
+        "token_times_ms": [],
+        "completed": false,
+        "valid": false
+      }
+    ]
+  },
+  "aperture": {
+    "offsets_ghz": [
+      0,
+      1
+    ],
+    "power_mw": [
+      1,
+      1
+    ],
+    "phase_rad": [
+      0,
+      0
+    ],
+    "starts_ns": [
+      0,
+      0.25,
+      0.5
+    ],
+    "width_ns": 0.25
+  }
+}
